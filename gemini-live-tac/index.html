@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050919" />
+    <meta
+      name="description"
+      content="A 25-minute technical talk about Gemini Live and Twilio Agent Connect."
+    />
+    <title>Fast Enough to Interrupt | Gemini Live + Twilio TAC</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="deck.css" />
+    <script src="deck.js" defer></script>
+  </head>
+  <body>
+    <main class="deck" aria-live="polite">
+      <section class="slide cover active" data-title="Fast enough to interrupt" data-time="0:30">
+        <div class="cover-grid" aria-hidden="true"></div>
+        <div class="cover-copy">
+          <p class="kicker">GEMINI LIVE × TWILIO AGENT CONNECT</p>
+          <h1>Fast enough<br />to <span>interrupt</span></h1>
+          <p class="subtitle">Building a real-time AI phone agent with Python</p>
+          <div class="speaker-lockup">
+            <span class="signal-mark"><i></i><i></i><i></i></span>
+            <span><strong>Rishab Kumar</strong><small>Staff Developer Evangelist, Twilio</small></span>
+          </div>
+        </div>
+        <div class="cover-visual" aria-hidden="true">
+          <div class="phone-orbit orbit-one"></div>
+          <div class="phone-orbit orbit-two"></div>
+          <div class="phone-core">
+            <img src="telephone-call.png" alt="" />
+          </div>
+          <div class="waveform wave-a">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="waveform wave-b">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <span class="format-chip chip-a">μ-law · 8 kHz</span>
+          <span class="format-chip chip-b">PCM · 16 / 24 kHz</span>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Opening</h3>
+          <p>
+            Voice agents have one unforgiving interface: a live conversation. Every pause is
+            audible, every interruption is obvious, and every backend action has to happen while
+            the caller is still on the line.
+          </p>
+          <p>
+            Today I will show the complete path from a phone call to Gemini Live and back, then
+            open the provider and show the details that make the demo feel like a call instead of
+            a model test.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="The real test" data-time="1:15">
+        <header class="slide-header">
+          <p class="kicker">THE REAL TEST</p>
+          <h2>A useful voice agent must listen, act, and yield the floor</h2>
+          <p class="slide-subtitle">
+            The demo keeps all three behaviors inside one live phone conversation.
+          </p>
+        </header>
+        <div class="three-beats">
+          <article class="beat" data-fragment>
+            <span class="beat-number">01</span>
+            <div class="mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <h3>Listen to phone audio</h3>
+            <p>Translate Twilio μ-law audio into the PCM stream Gemini expects.</p>
+          </article>
+          <article class="beat" data-fragment>
+            <span class="beat-number">02</span>
+            <div class="tool-glyph" aria-hidden="true">{ }</div>
+            <h3>Act through Python</h3>
+            <p>Check appointment times, then book only after an explicit confirmation.</p>
+          </article>
+          <article class="beat" data-fragment>
+            <span class="beat-number">03</span>
+            <div class="interrupt-glyph" aria-hidden="true"><span></span><b></b></div>
+            <h3>Stop when interrupted</h3>
+            <p>Discard pending samples and clear Twilio playback as soon as the caller speaks.</p>
+          </article>
+        </div>
+        <div class="takeaway" data-fragment>
+          The streaming contract decides whether the call feels natural.
+        </div>
+        <aside class="speaker-notes">
+          <h3>Set the evaluation criteria</h3>
+          <p>
+            Ask the audience to judge the demo on three concrete behaviors. Can it understand
+            real phone audio? Can the conversation produce a visible backend result? Can the
+            caller interrupt without hearing stale audio?
+          </p>
+          <p>
+            These criteria are more useful than a general claim that the agent sounds natural.
+            Each maps to a specific part of the implementation we can inspect.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide demo-slide" data-title="Demo" data-time="3:00">
+        <header class="slide-header compact-header">
+          <p class="kicker">LIVE DEMO</p>
+          <h2>One request moves from intent to confirmed action</h2>
+        </header>
+        <div class="demo-console">
+          <div class="demo-transcript">
+            <div class="conversation-title">
+              <span><i></i> CONVERSATION STREAM</span>
+              <b>LIVE</b>
+            </div>
+            <div class="bubble caller" data-fragment>
+              <small>CALLER</small>
+              <p>“I need an oil-change appointment next Tuesday.”</p>
+            </div>
+            <div class="bubble agent" data-fragment>
+              <small>AGENT</small>
+              <p>“I have 9:30 AM, 1:00 PM, or 3:30 PM. Which works for you?”</p>
+            </div>
+            <div class="bubble caller correction" data-fragment>
+              <small>CALLER · INTERRUPTION</small>
+              <p>“Let’s do one—actually, make that 3:30.”</p>
+            </div>
+            <div class="bubble agent" data-fragment>
+              <small>AGENT</small>
+              <p>“Should I confirm the demo booking for 3:30 PM?”</p>
+            </div>
+          </div>
+          <aside class="demo-tools">
+            <p class="panel-label">TOOL ACTIVITY</p>
+            <article class="tool-run" data-fragment>
+              <div><span class="tool-status complete">✓</span><b>check_appointment_availability</b></div>
+              <code>{ service: "oil change", day: "Tuesday" }</code>
+              <small>3 available times</small>
+            </article>
+            <article class="tool-run accent" data-fragment>
+              <div><span class="tool-status complete">✓</span><b>book_demo_appointment</b></div>
+              <code>{ time: "3:30 PM", confirmed: true }</code>
+              <small>DEMO-4821</small>
+            </article>
+            <div class="demo-stat" data-fragment>
+              <span>INTERRUPTIONS</span><strong>1</strong>
+            </div>
+          </aside>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Run the call</h3>
+          <p>
+            Open the dashboard and call the connected Twilio number. Ask for an oil change next
+            Tuesday. When the agent offers times, begin choosing one time and then correct yourself
+            to 3:30. The interruption counter should increment.
+          </p>
+          <p>
+            Before the booking tool runs, listen for the agent to repeat the name, service, day,
+            and time and ask for an explicit yes. Point out that this project creates a fictional
+            demo booking only.
+          </p>
+          <h3>Backup if the live call fails</h3>
+          <p>
+            Advance through the on-slide transcript and tool cards. The sequence preserves the
+            complete story: request, availability tool, correction, confirmation, booking tool.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Architecture" data-time="1:30">
+        <header class="slide-header">
+          <p class="kicker">ARCHITECTURE</p>
+          <h2>One Python provider holds the call and model session together</h2>
+          <p class="slide-subtitle">
+            Twilio moves the phone audio. Gemini Live owns the model turn. TAC provides the
+            reusable voice boundary.
+          </p>
+        </header>
+        <div class="architecture-flow">
+          <article class="arch-node" data-fragment>
+            <span>01</span><div class="node-icon handset-icon">☎</div><h3>Caller</h3><p>Phone audio</p>
+          </article>
+          <div class="arch-link" data-fragment><b>8 kHz μ-law</b><i></i></div>
+          <article class="arch-node" data-fragment>
+            <span>02</span><div class="node-icon twilio-icon"><i></i><i></i><i></i><i></i></div><h3>Twilio Voice</h3><p>Media Streams</p>
+          </article>
+          <div class="arch-link" data-fragment><b>secure WSS</b><i></i></div>
+          <article class="arch-node provider-node" data-fragment>
+            <span>03</span><div class="node-icon provider-icon">PY</div><h3>TAC provider</h3><p>Session bridge</p>
+          </article>
+          <div class="arch-link blue-link" data-fragment><b>PCM audio</b><i></i></div>
+          <article class="arch-node gemini-node" data-fragment>
+            <span>04</span><div class="node-icon gemini-icon">✦</div><h3>Gemini Live</h3><p>Native audio session</p>
+          </article>
+        </div>
+        <div class="architecture-branches">
+          <article data-fragment><span class="branch-dot tool-dot"></span><b>Python tools</b><small>Structured actions and results</small></article>
+          <article data-fragment><span class="branch-dot event-dot"></span><b>Dashboard events</b><small>Transcript, tools, interruption, lifecycle</small></article>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Walk left to right</h3>
+          <p>
+            A caller reaches Twilio Programmable Voice. Twilio requests TwiML, then opens a
+            bidirectional Media Stream to the application. The custom TAC VoiceProvider validates
+            the stream, creates per-call state, and connects one Gemini Live session.
+          </p>
+          <p>
+            The provider is the architectural seam. Transport and model-specific logic live in
+            src/tac_gemini_live. The fictional appointment workflow, prompt, and tools remain in
+            app.py. That makes the bridge reusable.
+          </p>
+          <h3>Source</h3>
+          <p>Twilio Media Streams overview and this repository’s provider.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Why direct audio" data-time="1:10">
+        <header class="slide-header">
+          <p class="kicker">A DIFFERENT APPLICATION LOOP</p>
+          <h2>Direct audio removes three application-managed handoffs</h2>
+          <p class="slide-subtitle">
+            Speech recognition and synthesis still happen. The application no longer coordinates
+            separate STT, LLM, and TTS services for every turn.
+          </p>
+        </header>
+        <div class="pipeline-compare">
+          <article class="pipeline old-pipeline" data-fragment>
+            <div class="pipeline-heading"><span>TURN PIPELINE</span><b>application managed</b></div>
+            <div class="pipeline-row">
+              <span>Audio</span><i></i><span>STT</span><i></i><span>Text</span><i></i><span>LLM</span><i></i><span>TTS</span><i></i><span>Audio</span>
+            </div>
+            <p>Each boundary adds orchestration, buffering, and another place to lose turn context.</p>
+          </article>
+          <article class="pipeline direct-pipeline" data-fragment>
+            <div class="pipeline-heading"><span>LIVE SESSION</span><b>audio in + audio out</b></div>
+            <div class="direct-row">
+              <div class="audio-pill"><span></span>Phone audio</div>
+              <div class="live-core"><em>✦</em><strong>Gemini Live</strong><small>stateful session</small></div>
+              <div class="audio-pill"><span></span>Model audio</div>
+            </div>
+            <p>The app concentrates on transport, tools, lifecycle, and observable behavior.</p>
+          </article>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Keep the claim precise</h3>
+          <p>
+            This architecture avoids a separate, application-managed STT-to-LLM-to-TTS pipeline.
+            Do not claim that speech recognition or synthesis disappears. Gemini Live accepts an
+            audio stream and returns an audio stream through a stateful connection.
+          </p>
+          <p>
+            The benefit here is a simpler application turn loop and one model session that can
+            produce audio, transcription, interruptions, and function calls.
+          </p>
+          <h3>Source</h3>
+          <p>Gemini Live API overview and capabilities documentation.</p>
+        </aside>
+      </section>
+
+      <section class="slide code-focus-slide" data-title="Code: open the live session" data-time="1:20">
+        <header class="slide-header compact-header">
+          <p class="kicker">CODE FOCUS · SESSION SETUP</p>
+          <h2>The call state owns one Gemini Live session</h2>
+          <p class="slide-subtitle">
+            These lines attach tools, dashboard events, audio, and transcripts to the same call.
+          </p>
+        </header>
+        <div class="session-code-layout">
+          <article class="code-window" data-fragment>
+            <header><span>app.py</span><b>Configure the voice channel</b></header>
+            <pre><code><span class="name">voice_channel</span> = <span class="fn">VoiceChannel</span>(
+    tac,
+    config=<span class="fn">GeminiLiveProviderConfig</span>(
+        tools=[check_appointment_availability,
+               book_demo_appointment],
+        event_handler=dashboard_events.publish,
+        live_config={
+            <span class="str">"response_modalities"</span>: [<span class="str">"AUDIO"</span>],
+            <span class="str">"input_audio_transcription"</span>: {},
+            <span class="str">"output_audio_transcription"</span>: {},
+        },
+    ),
+)</code></pre>
+          </article>
+          <div class="session-side">
+            <article class="code-window small-code-window" data-fragment>
+              <header><span>provider.py</span><b>Connect one model session</b></header>
+              <pre><code>state.live_context = self._client.aio.live.<span class="fn">connect</span>(
+    model=self.config.model,
+    config=types.<span class="fn">LiveConnectConfig</span>(**live_config),
+)
+state.live_session = <span class="kw">await</span> state.live_context.__aenter__()</code></pre>
+            </article>
+            <div class="code-callouts">
+              <article data-fragment><span>01</span><p><b>Tools enter the session config.</b> TAC metadata becomes Gemini function declarations.</p></article>
+              <article data-fragment><span>02</span><p><b>Events stay asynchronous.</b> The dashboard observes the call without carrying audio.</p></article>
+              <article data-fragment><span>03</span><p><b>State stays per call.</b> The socket, resampler, transcript, and model session share one owner.</p></article>
+            </div>
+          </div>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Lines to mention</h3>
+          <p>
+            Start with VoiceChannel. GeminiLiveProviderConfig receives the two TAC tools and the
+            dashboard event handler. The Live config requests audio responses and enables input and
+            output transcription.
+          </p>
+          <p>
+            Then point to live.connect. The provider opens one Gemini session for the current call
+            and stores it on the per-call state object. Every later audio chunk, tool response, and
+            transcript update uses that same session.
+          </p>
+          <h3>Source</h3>
+          <p>app.py and src/tac_gemini_live/provider.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Audio bridge" data-time="1:30">
+        <header class="slide-header compact-header">
+          <p class="kicker">THE AUDIO BRIDGE</p>
+          <h2>Phone audio crosses two sample-rate boundaries on every turn</h2>
+        </header>
+        <div class="audio-map">
+          <div class="audio-lane inbound-lane">
+            <span class="lane-label">CALLER TO MODEL</span>
+            <article data-fragment><b>Twilio</b><strong>μ-law</strong><small>8 kHz · base64 payload</small></article>
+            <div class="audio-transform" data-fragment><i></i><code>ulaw2lin()</code><code>ratecv()</code></div>
+            <article class="gemini-format" data-fragment><b>Gemini input</b><strong>PCM16</strong><small>16 kHz · little-endian</small></article>
+          </div>
+          <div class="audio-lane outbound-lane">
+            <span class="lane-label">MODEL TO CALLER</span>
+            <article class="gemini-format" data-fragment><b>Gemini output</b><strong>PCM16</strong><small>24 kHz · little-endian</small></article>
+            <div class="audio-transform" data-fragment><i></i><code>ratecv()</code><code>lin2ulaw()</code></div>
+            <article data-fragment><b>Twilio playback</b><strong>μ-law</strong><small>8 kHz · 20 ms frames</small></article>
+          </div>
+        </div>
+        <div class="state-callout" data-fragment>
+          <div class="state-visual"><i></i><i></i><i></i><i></i><i></i></div>
+          <div><b>Preserve resampler state across chunks</b><p>Chunk boundaries should not become audible boundaries.</p></div>
+          <code>TwilioGeminiAudioBridge</code>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Explain both directions</h3>
+          <p>
+            Twilio sends base64-encoded 8 kHz μ-law audio. The bridge decodes μ-law, converts it to
+            PCM16, and resamples to 16 kHz for Gemini. Gemini returns PCM16 at 24 kHz. The bridge
+            resamples to 8 kHz, encodes μ-law, and emits 160-byte frames, which equal 20 ms of audio.
+          </p>
+          <p>
+            The resampler state belongs to the call, not the WebSocket message. Keeping it across
+            chunks prevents each message boundary from behaving like a new audio stream. The
+            output buffer holds incomplete frames until enough samples arrive.
+          </p>
+          <h3>Sources</h3>
+          <p>Twilio Media Streams WebSocket messages, Gemini Live API technical specifications, and audio.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide code-focus-slide" data-title="Code: stateful audio" data-time="1:20">
+        <header class="slide-header compact-header">
+          <p class="kicker">CODE FOCUS · AUDIO</p>
+          <h2>The bridge keeps resampling state between chunks</h2>
+          <p class="slide-subtitle">
+            The state variables and the 160-byte output buffer are the lines worth calling out.
+          </p>
+        </header>
+        <div class="dual-code-grid">
+          <article class="code-window" data-fragment>
+            <header><span>audio.py</span><b>Twilio to Gemini</b></header>
+            <pre class="compact-code"><code>mulaw = base64.<span class="fn">b64decode</span>(payload, validate=<span class="kw">True</span>)
+pcm_8k = audioop.<span class="fn">ulaw2lin</span>(
+    mulaw, SAMPLE_WIDTH_BYTES
+)
+pcm_16k, <mark>self._input_rate_state</mark> = audioop.<span class="fn">ratecv</span>(
+    pcm_8k,
+    SAMPLE_WIDTH_BYTES,
+    <span class="num">1</span>,
+    TWILIO_SAMPLE_RATE,
+    GEMINI_INPUT_SAMPLE_RATE,
+    <mark>self._input_rate_state</mark>,
+)
+<span class="kw">return</span> pcm_16k</code></pre>
+          </article>
+          <article class="code-window" data-fragment>
+            <header><span>audio.py</span><b>Gemini to Twilio</b></header>
+            <pre class="compact-code"><code>TWILIO_FRAME_BYTES = <mark>160</mark>  <span class="comment"># 20 ms</span>
+
+pcm_8k, <mark>self._output_rate_state</mark> = audioop.<span class="fn">ratecv</span>(
+    pcm_24k, SAMPLE_WIDTH_BYTES, <span class="num">1</span>,
+    GEMINI_OUTPUT_SAMPLE_RATE,
+    TWILIO_SAMPLE_RATE,
+    <mark>self._output_rate_state</mark>,
+)
+self._twilio_output_buffer.extend(
+    audioop.<span class="fn">lin2ulaw</span>(pcm_8k, SAMPLE_WIDTH_BYTES)
+)
+
+<span class="kw">while</span> len(self._twilio_output_buffer) &gt;= <mark>TWILIO_FRAME_BYTES</mark>:
+    frames.append(bytes(
+        self._twilio_output_buffer[:<mark>TWILIO_FRAME_BYTES</mark>]
+    ))</code></pre>
+          </article>
+        </div>
+        <div class="code-focus-strip" data-fragment>
+          <span>WHY IT MATTERS</span>
+          <p>State smooths chunk boundaries. A 160-byte μ-law frame represents 20 ms at 8 kHz.</p>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Lines to mention</h3>
+          <p>
+            On input, call out ulaw2lin and ratecv. The final argument to ratecv is the previous
+            input-rate state, and the function returns the updated state for the next chunk.
+          </p>
+          <p>
+            On output, point to the separate output-rate state, then the byte buffer. The loop emits
+            exactly 160 μ-law bytes at a time. At 8,000 samples per second, that is 20 milliseconds
+            of phone audio.
+          </p>
+          <h3>Source</h3>
+          <p>src/tac_gemini_live/audio.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Barge-in" data-time="1:20">
+        <header class="slide-header">
+          <p class="kicker">BARGE-IN</p>
+          <h2>An interruption must stop audio that already left the model</h2>
+          <p class="slide-subtitle">
+            Stopping generation alone cannot retract samples already queued for phone playback.
+          </p>
+        </header>
+        <div class="barge-stage">
+          <div class="playback-track" data-fragment>
+            <div class="playback-label"><span>AGENT SPEAKING</span><b>buffered audio</b></div>
+            <div class="queued-frames">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="interrupt-line" data-fragment>
+            <span class="caller-pulse"></span>
+            <div><b>Caller starts speaking</b><small>Gemini reports <code>interrupted</code></small></div>
+          </div>
+          <div class="barge-actions">
+            <article data-fragment>
+              <span>01</span><code>state.audio.reset_output()</code><p>Drop partial frames and reset outgoing resampler state.</p>
+            </article>
+            <article class="clear-action" data-fragment>
+              <span>02</span><code>{ event: "clear" }</code><p>Tell Twilio to empty the remaining playback buffer now.</p>
+            </article>
+          </div>
+        </div>
+        <div class="barge-result" data-fragment><i></i><b>The caller gets the floor immediately</b></div>
+        <aside class="speaker-notes">
+          <h3>Describe the race</h3>
+          <p>
+            Gemini can detect that the caller interrupted, but Twilio may already have several
+            media messages buffered. Without a second action, the model stops generating while the
+            caller still hears old audio.
+          </p>
+          <p>
+            The provider handles both sides of the boundary. It resets local outgoing audio state,
+            then sends a Twilio clear event with the stream SID. Twilio documents clear as the way
+            to empty buffered media during a bidirectional stream.
+          </p>
+          <h3>Source</h3>
+          <p>Twilio Media Streams clear message documentation and provider.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Function tools" data-time="1:20">
+        <header class="slide-header">
+          <p class="kicker">FUNCTION TOOLS</p>
+          <h2>The conversation becomes useful when it can produce a result</h2>
+          <p class="slide-subtitle">
+            TAC tool metadata becomes Gemini function declarations, then the provider returns a
+            serializable result to the same live session.
+          </p>
+        </header>
+        <div class="tool-sequence">
+          <article data-fragment><span>01</span><b>Declare</b><code>@function_tool()</code><p>Normal async Python functions expose a name, description, and JSON schema.</p></article>
+          <i data-fragment></i>
+          <article data-fragment><span>02</span><b>Request</b><code>response.tool_call</code><p>Gemini chooses a function and supplies model-generated arguments.</p></article>
+          <i data-fragment></i>
+          <article data-fragment><span>03</span><b>Execute</b><code>await tool(**arguments)</code><p>The provider runs business logic without blocking the receive loop.</p></article>
+          <i data-fragment></i>
+          <article data-fragment><span>04</span><b>Continue</b><code>send_tool_response()</code><p>Gemini receives structured data and resumes the spoken turn.</p></article>
+        </div>
+        <div class="guardrails" data-fragment>
+          <b>Provider guardrails</b>
+          <span>Unknown tool → error result</span>
+          <span>Tool exception → safe response</span>
+          <span>Output → JSON serializable</span>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Follow one appointment request</h3>
+          <p>
+            The availability function returns times as structured data. Gemini speaks those times
+            naturally. The booking function runs only after the prompt requires the agent to repeat
+            the details and receive an explicit yes.
+          </p>
+          <p>
+            Treat tool arguments as untrusted model output. The provider handles unknown names,
+            exceptions, and non-JSON-native return values without crashing the call. A production
+            write tool should also enforce authentication, authorization, and idempotency.
+          </p>
+          <h3>Source</h3>
+          <p>Gemini Live API function-calling documentation, app.py, and provider.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide code-focus-slide" data-title="Code: interruption and tools" data-time="1:20">
+        <header class="slide-header compact-header">
+          <p class="kicker">CODE FOCUS · RESPONSE LOOP</p>
+          <h2>Interruption and tool calls use separate async paths</h2>
+          <p class="slide-subtitle">
+            The receive loop clears playback immediately and lets business tools finish in their own tasks.
+          </p>
+        </header>
+        <div class="dual-code-grid response-code-grid">
+          <article class="code-window" data-fragment>
+            <header><span>provider.py</span><b>Give the floor back</b></header>
+            <pre class="compact-code"><code><span class="kw">if</span> content.interrupted:
+    <mark>state.audio.reset_output()</mark>
+    <span class="kw">await</span> self._emit(
+        <span class="str">"call.interrupted"</span>, conversation_id
+    )
+    <span class="kw">await</span> self._send_twilio_event(
+        conversation_id,
+        {<span class="str">"event"</span>: <span class="str">"clear"</span>,
+         <span class="str">"streamSid"</span>: state.stream_sid},
+    )</code></pre>
+          </article>
+          <article class="code-window" data-fragment>
+            <header><span>provider.py</span><b>Run a requested tool</b></header>
+            <pre class="compact-code"><code>task = asyncio.<span class="fn">create_task</span>(
+    self._handle_tool_call(conversation_id, function_call)
+)
+state.tool_tasks.add(task)
+task.add_done_callback(state.tool_tasks.discard)
+
+output = <span class="kw">await</span> tool(**arguments)
+safe_output = json.loads(
+    json.dumps(output, default=str)
+)
+<span class="kw">await</span> state.live_session.<span class="fn">send_tool_response</span>(
+    function_responses=types.<span class="fn">FunctionResponse</span>(
+        id=function_call.id, name=name,
+        response={<span class="str">"result"</span>: safe_output},
+    )
+)</code></pre>
+          </article>
+        </div>
+        <div class="response-rules" data-fragment>
+          <span><b>Immediate path</b> Reset local output, then clear Twilio’s buffer</span>
+          <span><b>Async path</b> Track every tool task so cleanup can cancel and await it</span>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Lines to mention</h3>
+          <p>
+            For barge-in, point to the order. Reset local output first, publish the event, then send
+            Twilio clear with the active stream SID. The caller should not hear samples already in
+            either buffer.
+          </p>
+          <p>
+            For tools, point to create_task and state.tool_tasks. The receive loop remains available
+            for audio while the tool runs. The provider converts the result into JSON-safe data and
+            returns a FunctionResponse to the same Gemini session.
+          </p>
+          <h3>Source</h3>
+          <p>src/tac_gemini_live/provider.py.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Observability" data-time="1:00">
+        <header class="slide-header compact-header">
+          <p class="kicker">OBSERVABILITY</p>
+          <h2>The dashboard reads events without entering the audio path</h2>
+        </header>
+        <div class="event-layout">
+          <div class="event-stream" data-fragment>
+            <span class="stream-rail"></span>
+            <code><i class="red"></i>call.started</code>
+            <code><i class="blue"></i>model.connected</code>
+            <code><i class="green"></i>transcript.partial</code>
+            <code><i class="green"></i>transcript.final</code>
+            <code><i class="red"></i>call.interrupted</code>
+            <code><i class="yellow"></i>tool.started</code>
+            <code><i class="yellow"></i>tool.completed</code>
+            <code><i class="quiet"></i>call.ended</code>
+          </div>
+          <div class="reducer-arrow" data-fragment><span>ASYNC EVENT HANDLER</span><i></i></div>
+          <article class="state-reducer" data-fragment>
+            <span>IN-MEMORY REDUCER</span>
+            <div class="state-grid">
+              <p><small>STATUS</small><b>live</b></p>
+              <p><small>INTERRUPTIONS</small><b>1</b></p>
+              <p><small>TOOLS</small><b>2 complete</b></p>
+              <p><small>TRANSCRIPT</small><b>8 turns</b></p>
+            </div>
+          </article>
+          <div class="reducer-arrow" data-fragment><span>SSE SNAPSHOT</span><i></i></div>
+          <article class="browser-panel" data-fragment>
+            <span>DASHBOARD</span>
+            <div class="browser-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p>Call state, transcript, tool activity, and interruption count</p>
+          </article>
+        </div>
+        <div class="event-rule" data-fragment>
+          Event-handler failures are logged and isolated from the voice session.
+        </div>
+        <aside class="speaker-notes">
+          <h3>Separate visibility from transport</h3>
+          <p>
+            The provider emits a small event contract. DashboardEventBus reduces each event into a
+            complete state snapshot and fans snapshots out through Server-Sent Events. The browser
+            stays simple and has no frontend build system.
+          </p>
+          <p>
+            The important failure boundary is in the provider: an event-handler exception produces
+            a warning but does not terminate the call. Observability should reveal failures, not
+            create new ones.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Code map" data-time="1:20">
+        <header class="slide-header">
+          <p class="kicker">CODE MAP</p>
+          <h2>The repository keeps reusable transport separate from the demo story</h2>
+        </header>
+        <div class="code-map">
+          <article class="code-primary" data-fragment>
+            <span>DEMO COMPOSITION</span>
+            <code>app.py</code>
+            <p>Prompt, appointment tools, VoiceChannel setup, routes, and startup</p>
+          </article>
+          <div class="code-connector" data-fragment><i></i><b>configures</b></div>
+          <div class="code-files">
+            <article data-fragment><code>provider.py</code><p>Twilio WebSocket, Gemini session, tools, transcript, cleanup</p></article>
+            <article data-fragment><code>audio.py</code><p>Stateful resampling, μ-law conversion, 20 ms framing</p></article>
+            <article data-fragment><code>events.py</code><p>Dashboard state reducer and SSE fan-out</p></article>
+            <article data-fragment><code>config.py</code><p>Typed provider configuration and validation</p></article>
+          </div>
+        </div>
+        <div class="code-footer" data-fragment>
+          <code>uv run pytest</code><span>offline tests with mocked Twilio and Gemini clients</span>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Orient the audience before code</h3>
+          <p>
+            app.py is intentionally business-specific. The src package holds the reusable provider,
+            audio bridge, configuration, and event reducer. This boundary lets the same provider
+            support a different prompt and a different tool set.
+          </p>
+          <p>
+            The test suite stays offline. It verifies protocol messages, deterministic audio
+            conversion, interruption clearing, transcript assembly, tool responses, and cleanup
+            with fake sockets and mocked external clients.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" data-title="Production hardening" data-time="2:10">
+        <header class="slide-header">
+          <p class="kicker">AFTER THE DEMO</p>
+          <h2>Production work starts at the boundaries the demo makes visible</h2>
+        </header>
+        <div class="hardening-grid">
+          <article data-fragment>
+            <span class="hardening-number">01</span><h3>State and recovery</h3>
+            <p>Keep call affinity or externalize active state. Add session resumption and deterministic cleanup.</p>
+          </article>
+          <article data-fragment>
+            <span class="hardening-number">02</span><h3>Latency and capacity</h3>
+            <p>Measure input-to-first-audio and tool duration. Add limits, load shedding, and spend alerts.</p>
+          </article>
+          <article data-fragment>
+            <span class="hardening-number">03</span><h3>Safe business actions</h3>
+            <p>Authenticate tools, validate arguments, use idempotency keys, and record committed outcomes.</p>
+          </article>
+          <article data-fragment>
+            <span class="hardening-number">04</span><h3>Human and legal paths</h3>
+            <p>Add escalation. Review consent, disclosure, recording, retention, and outbound-call requirements.</p>
+          </article>
+        </div>
+        <div class="production-note" data-fragment>
+          <span>DEMO SAFETY</span>
+          <p>The project requires confirmation and labels every booking as fictional.</p>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Do not confuse a complete demo with a complete system</h3>
+          <p>
+            The provider demonstrates the right boundaries, but the in-memory call state and demo
+            booking are intentionally local. Multi-replica deployment needs affinity or shared
+            session state. Long calls need resumption and recovery. A write tool needs durable
+            idempotency and a record of what actually committed.
+          </p>
+          <p>
+            Voice also has operational and legal requirements. Add duration limits, spend alerts,
+            human handoff, and a review of consent, disclosure, recording, retention, and outbound
+            call rules before using real customer data.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide takeaway-slide" data-title="Takeaways" data-time="1:00">
+        <header class="slide-header">
+          <p class="kicker">TAKEAWAYS</p>
+          <h2>The provider boundary turns native audio into a phone experience</h2>
+        </header>
+        <div class="takeaway-stack">
+          <article data-fragment><span>01</span><p><b>Keep one live session per call.</b> It carries audio, transcript, interruptions, and tool calls together.</p></article>
+          <article data-fragment><span>02</span><p><b>Treat audio conversion as stateful transport.</b> Preserve resampler state and frame output for the phone network.</p></article>
+          <article data-fragment><span>03</span><p><b>Handle barge-in on both sides.</b> Reset local output and clear Twilio’s playback buffer.</p></article>
+          <article data-fragment><span>04</span><p><b>Keep tools and events outside the transport core.</b> The same bridge can support another workflow.</p></article>
+        </div>
+        <aside class="speaker-notes">
+          <h3>Close the loop</h3>
+          <p>
+            Return to the three evaluation criteria from the opening. The agent listens through a
+            stateful audio bridge, acts through typed Python tools, and yields the floor through a
+            two-part interruption path.
+          </p>
+          <p>
+            The provider is the reusable idea. The Northstar appointment concierge is one small
+            example of the workflows that can sit on top of it.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide questions-slide" data-title="Questions" data-time="0:30">
+        <div class="question-content">
+          <span class="signal-mark large"><i></i><i></i><i></i></span>
+          <p class="kicker">GEMINI LIVE × TWILIO AGENT CONNECT × PYTHON</p>
+          <h2>Questions?</h2>
+          <p>What would you connect to the tool boundary?</p>
+          <div class="question-links">
+            <span>Rishab Kumar</span>
+            <span>twil.io/rishab</span>
+          </div>
+        </div>
+        <div class="question-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+        <aside class="speaker-notes">
+          <h3>Discussion</h3>
+          <p>
+            Invite questions about the provider pattern, audio conversion, interruption behavior,
+            or how the tool boundary would map to the audience’s own customer workflow.
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <div class="chrome" aria-label="Presentation controls">
+      <div class="deck-brand"><span class="signal-mark tiny"><i></i><i></i><i></i></span><b>TWILIO × GEMINI LIVE</b></div>
+      <div class="deck-progress" aria-hidden="true"><i id="progress-fill"></i></div>
+      <div class="slide-meta"><span id="slide-time">0:30</span><b id="slide-count">01 / 13</b></div>
+    </div>
+
+    <nav class="controls" aria-label="Slide controls">
+      <button type="button" id="previous" aria-label="Previous slide">←</button>
+      <button type="button" id="overview" aria-label="Toggle overview">▦</button>
+      <button type="button" id="notes" aria-label="Toggle speaker notes">N</button>
+      <button type="button" id="presenter" aria-label="Open presenter view">P</button>
+      <button type="button" id="fullscreen" aria-label="Toggle fullscreen">⛶</button>
+      <button type="button" id="next" aria-label="Next slide">→</button>
+    </nav>
+
+    <dialog class="notes-dialog" id="notes-dialog">
+      <header>
+        <div><span>SPEAKER NOTES</span><h2 id="notes-title"></h2></div>
+        <button type="button" id="close-notes" aria-label="Close speaker notes">×</button>
+      </header>
+      <div class="notes-timing"><span>PLANNED</span><b id="notes-time"></b></div>
+      <div class="notes-body" id="notes-body"></div>
+    </dialog>
+
+    <div class="help" id="help" role="status">
+      <span><kbd>←</kbd><kbd>→</kbd> navigate</span>
+      <span><kbd>Space</kbd> reveal</span>
+      <span><kbd>N</kbd> notes</span>
+      <span><kbd>P</kbd> presenter</span>
+      <span><kbd>O</kbd> overview</span>
+      <span><kbd>F</kbd> fullscreen</span>
+    </div>
+  </body>
+</html>

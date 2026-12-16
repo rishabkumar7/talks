@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --page: #050919;
+  --panel: #091126;
+  --line: #1a294b;
+  --line-bright: #2a3c66;
+  --text: #f4f6ff;
+  --muted: #9aa6c4;
+  --quiet: #667395;
+  --red: #ff334f;
+  --blue: #78a9ff;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--page); }
+body { min-height: 100vh; margin: 0; overflow-x: hidden; background: radial-gradient(circle at 85% 8%, rgba(83, 30, 99, 0.22), transparent 30rem), radial-gradient(circle at 7% 30%, rgba(26, 52, 119, 0.16), transparent 34rem), var(--page); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+
+.page-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px); background-size: 48px 48px; }
+.site-header, main, footer { position: relative; z-index: 1; }
+.site-header { display: flex; justify-content: space-between; align-items: center; width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; font: 800 10px var(--mono); letter-spacing: 0.16em; }
+.signal-mark { display: flex; align-items: end; gap: 3px; width: 23px; height: 22px; }
+.signal-mark i { width: 5px; border-radius: 3px; background: var(--red); }
+.signal-mark i:nth-child(1) { height: 9px; }
+.signal-mark i:nth-child(2) { height: 21px; }
+.signal-mark i:nth-child(3) { height: 14px; }
+.github-link { color: var(--quiet); font: 700 9px var(--mono); letter-spacing: 0.14em; }
+.github-link:hover { color: var(--text); }
+
+main { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 92px 0 110px; }
+.intro { max-width: 880px; }
+.kicker { margin: 0 0 17px; color: var(--red); font: 800 11px var(--mono); letter-spacing: 0.2em; }
+.intro h1 { margin: 0; font-size: clamp(58px, 8.2vw, 112px); line-height: 0.9; letter-spacing: -0.07em; }
+.intro h1 span { color: var(--red); }
+.intro > p:last-child { max-width: 700px; margin: 30px 0 0; color: var(--muted); font-size: clamp(17px, 1.8vw, 23px); line-height: 1.55; }
+
+.talks { margin-top: 110px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.section-heading h2 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
+.section-heading span { color: var(--quiet); font: 700 9px var(--mono); letter-spacing: 0.15em; }
+.talk-card { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 30px; padding: 34px 0; border-bottom: 1px solid var(--line); }
+.talk-number { align-self: start; color: var(--red); font: 700 11px var(--mono); }
+.talk-meta, .talk-details { display: flex; flex-wrap: wrap; gap: 16px; color: var(--blue); font: 700 9px var(--mono); letter-spacing: 0.13em; }
+.talk-copy h3 { margin: 12px 0 8px; font-size: clamp(31px, 4vw, 54px); line-height: 1; letter-spacing: -0.05em; }
+.talk-copy > p { margin: 0 0 22px; color: var(--muted); font-size: 18px; }
+.talk-details { color: var(--quiet); }
+.open-talk { display: flex; align-items: center; gap: 32px; min-width: 190px; padding: 17px 18px; border: 1px solid var(--line-bright); border-radius: 10px; background: rgba(9, 17, 38, 0.72); font-size: 14px; }
+.open-talk b { color: var(--red); font-size: 20px; }
+.open-talk:hover { border-color: var(--red); background: rgba(255, 51, 79, 0.08); }
+.presenter-tip { margin: 22px 0 0 100px; color: var(--quiet); font-size: 13px; line-height: 1.6; }
+kbd { display: inline-block; min-width: 22px; margin: 0 3px; padding: 3px 6px; border: 1px solid var(--line-bright); border-radius: 4px; background: var(--panel); color: var(--text); font: 700 10px var(--mono); text-align: center; }
+
+footer { display: flex; justify-content: space-between; width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 22px 0 27px; border-top: 1px solid var(--line); color: var(--quiet); font: 700 9px var(--mono); letter-spacing: 0.14em; }
+
+@media (max-width: 760px) {
+  .site-header, main, footer { width: min(100% - 32px, 1180px); }
+  .github-link { display: none; }
+  main { padding-top: 70px; }
+  .talks { margin-top: 80px; }
+  .talk-card { grid-template-columns: 38px 1fr; gap: 18px; }
+  .open-talk { grid-column: 2; width: 100%; justify-content: space-between; }
+  .presenter-tip { margin-left: 56px; }
+}

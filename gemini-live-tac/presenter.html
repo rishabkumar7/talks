@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#030611" />
+    <title>Presenter view | Gemini Live + Twilio TAC</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="presenter.css" />
+    <script src="presenter.js" defer></script>
+  </head>
+  <body>
+    <header class="presenter-header">
+      <div class="brand">
+        <span class="signal-mark"><i></i><i></i><i></i></span>
+        <div><small>GEMINI LIVE × TWILIO TAC</small><strong>Presenter view</strong></div>
+      </div>
+      <div class="session-meta">
+        <span id="connection-status">CONNECTING</span>
+        <div><small>ELAPSED</small><strong id="timer">00:00</strong></div>
+        <button type="button" id="reset-timer">Reset timer</button>
+      </div>
+    </header>
+
+    <main class="presenter-grid">
+      <section class="stage-column">
+        <article class="preview-card current-card">
+          <header><span>CURRENT</span><b id="slide-count">01 / 16</b></header>
+          <div class="frame-shell"><iframe id="current-frame" title="Current slide" tabindex="-1"></iframe></div>
+        </article>
+
+        <div class="lower-row">
+          <article class="preview-card next-card">
+            <header><span>NEXT</span><b id="next-title">—</b></header>
+            <div class="frame-shell"><iframe id="next-frame" title="Next slide" tabindex="-1"></iframe></div>
+          </article>
+          <nav class="presenter-controls" aria-label="Presenter controls">
+            <button type="button" id="previous">← <span>Back</span></button>
+            <button type="button" id="next"><span>Next / reveal</span> →</button>
+            <p><kbd>←</kbd><kbd>→</kbd> navigate · <kbd>Space</kbd> reveal</p>
+          </nav>
+        </div>
+      </section>
+
+      <aside class="notes-panel">
+        <div class="notes-heading">
+          <span>SPEAKER NOTES</span>
+          <b id="planned-time">PLANNED —</b>
+        </div>
+        <h1 id="slide-title">Waiting for the deck…</h1>
+        <div class="fragment-status">
+          <span>BUILD PROGRESS</span><b id="fragment-count">0 / 0</b>
+        </div>
+        <div class="notes-body" id="notes-body">
+          <p>Open the main deck and press P to connect this presenter window.</p>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>
