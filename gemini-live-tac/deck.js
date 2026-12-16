@@ -307,4 +307,3 @@ currentIndex = indexFromHash();
 slides.forEach((slide, index) => slide.classList.toggle("active", index === currentIndex));
 if (!window.location.hash) history.replaceState(null, "", `#/${currentIndex + 1}`);
 updateChrome();
-if (!isMirror) window.setTimeout(showHelp, 650);

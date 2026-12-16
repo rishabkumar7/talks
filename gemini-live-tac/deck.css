@@ -387,8 +387,7 @@ p { margin-top: 0; }
 .node-icon { width: 61px; height: 61px; display: grid; place-items: center; margin: 15px auto 0; border-radius: 50%; background: #0d1734; color: white; font-size: 27px; }
 .provider-icon { color: var(--red); font: 800 17px var(--mono); }
 .gemini-icon { color: var(--blue); font-size: 36px; }
-.twilio-icon { grid-template-columns: 12px 12px; grid-template-rows: 12px 12px; gap: 5px; }
-.twilio-icon i { width: 12px; height: 12px; border: 3px solid var(--red); border-radius: 50%; }
+.twilio-icon img { width: 43px; height: 43px; }
 .handset-icon { font-size: 29px; color: #b9c3de; }
 .arch-link { display: grid; gap: 10px; align-items: center; color: var(--quiet); text-align: center; }
 .arch-link b { font: 700 10px var(--mono); }
